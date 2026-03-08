@@ -1,0 +1,7 @@
+pandas
+requests
+sqlite3
+pydantic
+python-dotenv
+pytest
+flask

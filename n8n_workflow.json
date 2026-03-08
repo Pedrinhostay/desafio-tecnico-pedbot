@@ -1,0 +1,236 @@
+{
+  "name": "Automação de Solicitações Operacionais",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "solicitacao",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Receber Solicitação",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            {
+              "outputKey": "incidentes",
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.queue }}",
+                    "rightValue": "N1-INCIDENTES",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "suporte",
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.queue }}",
+                    "rightValue": "N1-SUPORTE",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "financeiro",
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.queue }}",
+                    "rightValue": "BACKOFFICE-FIN",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "produto",
+              "conditions": {
+                "options": { "caseSensitive": false },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.queue }}",
+                    "rightValue": "PRODUTO",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      },
+      "id": "node-switch",
+      "name": "Roteador por Fila",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "f1", "name": "fila", "value": "N1-INCIDENTES", "type": "string" },
+            { "id": "f2", "name": "equipe", "value": "Suporte Nível 1 — Incidentes", "type": "string" },
+            { "id": "f3", "name": "acao", "value": "Contato imediato com o cliente", "type": "string" },
+            { "id": "f4", "name": "id", "value": "={{ $('Receber Solicitação').item.json.body.id }}", "type": "string" },
+            { "id": "f5", "name": "cliente", "value": "={{ $('Receber Solicitação').item.json.body.cliente }}", "type": "string" },
+            { "id": "f6", "name": "priority_final", "value": "={{ $('Receber Solicitação').item.json.body.priority_final }}", "type": "string" },
+            { "id": "f7", "name": "descricao", "value": "={{ $('Receber Solicitação').item.json.body.descricao }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-incidentes",
+      "name": "Preparar Incidente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 100]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "s1", "name": "fila", "value": "N1-SUPORTE", "type": "string" },
+            { "id": "s2", "name": "equipe", "value": "Suporte Nível 1 — Geral", "type": "string" },
+            { "id": "s3", "name": "acao", "value": "Responder em até 24h", "type": "string" },
+            { "id": "s4", "name": "id", "value": "={{ $('Receber Solicitação').item.json.body.id }}", "type": "string" },
+            { "id": "s5", "name": "cliente", "value": "={{ $('Receber Solicitação').item.json.body.cliente }}", "type": "string" },
+            { "id": "s6", "name": "priority_final", "value": "={{ $('Receber Solicitação').item.json.body.priority_final }}", "type": "string" },
+            { "id": "s7", "name": "descricao", "value": "={{ $('Receber Solicitação').item.json.body.descricao }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-suporte",
+      "name": "Preparar Suporte",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 260]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "fin1", "name": "fila", "value": "BACKOFFICE-FIN", "type": "string" },
+            { "id": "fin2", "name": "equipe", "value": "Back-Office Financeiro", "type": "string" },
+            { "id": "fin3", "name": "acao", "value": "Analisar e processar em até 48h", "type": "string" },
+            { "id": "fin4", "name": "id", "value": "={{ $('Receber Solicitação').item.json.body.id }}", "type": "string" },
+            { "id": "fin5", "name": "cliente", "value": "={{ $('Receber Solicitação').item.json.body.cliente }}", "type": "string" },
+            { "id": "fin6", "name": "priority_final", "value": "={{ $('Receber Solicitação').item.json.body.priority_final }}", "type": "string" },
+            { "id": "fin7", "name": "descricao", "value": "={{ $('Receber Solicitação').item.json.body.descricao }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-financeiro",
+      "name": "Preparar Financeiro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 420]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "p1", "name": "fila", "value": "PRODUTO", "type": "string" },
+            { "id": "p2", "name": "equipe", "value": "Time de Produto", "type": "string" },
+            { "id": "p3", "name": "acao", "value": "Avaliar na próxima sprint", "type": "string" },
+            { "id": "p4", "name": "id", "value": "={{ $('Receber Solicitação').item.json.body.id }}", "type": "string" },
+            { "id": "p5", "name": "cliente", "value": "={{ $('Receber Solicitação').item.json.body.cliente }}", "type": "string" },
+            { "id": "p6", "name": "priority_final", "value": "={{ $('Receber Solicitação').item.json.body.priority_final }}", "type": "string" },
+            { "id": "p7", "name": "descricao", "value": "={{ $('Receber Solicitação').item.json.body.descricao }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-produto",
+      "name": "Preparar Produto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 580]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"received\",\n  \"id\": \"{{ $('Receber Solicitação').item.json.body.id }}\",\n  \"fila\": \"{{ $json.fila }}\",\n  \"equipe\": \"{{ $json.equipe }}\",\n  \"acao\": \"{{ $json.acao }}\"\n}",
+        "options": { "responseCode": 201 }
+      },
+      "id": "node-respond-incidentes",
+      "name": "Responder Incidente",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 100]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"received\",\n  \"id\": \"{{ $('Receber Solicitação').item.json.body.id }}\",\n  \"fila\": \"{{ $json.fila }}\",\n  \"equipe\": \"{{ $json.equipe }}\",\n  \"acao\": \"{{ $json.acao }}\"\n}",
+        "options": { "responseCode": 201 }
+      },
+      "id": "node-respond-suporte",
+      "name": "Responder Suporte",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"received\",\n  \"id\": \"{{ $('Receber Solicitação').item.json.body.id }}\",\n  \"fila\": \"{{ $json.fila }}\",\n  \"equipe\": \"{{ $json.equipe }}\",\n  \"acao\": \"{{ $json.acao }}\"\n}",
+        "options": { "responseCode": 201 }
+      },
+      "id": "node-respond-financeiro",
+      "name": "Responder Financeiro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"received\",\n  \"id\": \"{{ $('Receber Solicitação').item.json.body.id }}\",\n  \"fila\": \"{{ $json.fila }}\",\n  \"equipe\": \"{{ $json.equipe }}\",\n  \"acao\": \"{{ $json.acao }}\"\n}",
+        "options": { "responseCode": 201 }
+      },
+      "id": "node-respond-produto",
+      "name": "Responder Produto",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 580]
+    }
+  ],
+  "connections": {
+    "Receber Solicitação": {
+      "main": [[{ "node": "Roteador por Fila", "type": "main", "index": 0 }]]
+    },
+    "Roteador por Fila": {
+      "main": [
+        [{ "node": "Preparar Incidente", "type": "main", "index": 0 }],
+        [{ "node": "Preparar Suporte", "type": "main", "index": 0 }],
+        [{ "node": "Preparar Financeiro", "type": "main", "index": 0 }],
+        [{ "node": "Preparar Produto", "type": "main", "index": 0 }]
+      ]
+    },
+    "Preparar Incidente":  { "main": [[{ "node": "Responder Incidente",  "type": "main", "index": 0 }]] },
+    "Preparar Suporte":    { "main": [[{ "node": "Responder Suporte",    "type": "main", "index": 0 }]] },
+    "Preparar Financeiro": { "main": [[{ "node": "Responder Financeiro", "type": "main", "index": 0 }]] },
+    "Preparar Produto":    { "main": [[{ "node": "Responder Produto",    "type": "main", "index": 0 }]] }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "automacao-operacional" }]
+}
